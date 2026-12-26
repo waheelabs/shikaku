@@ -3,90 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F7F5F0">
 <title>Shikaku</title>
 <style>
   :root {
-    --bg: #eef3fb;
-    --card: #ffffff;
-    --ink: #22314f;
-    --ink-soft: #6b7a99;
-    --line: #c8d4ea;
-    --accent: #4a7cf7;
-    --good: #22b573;
-    --bad: #ef4b5f;
+    --bg: #F7F5F0;
+    --paper: #FFFFFF;
+    --ink: #1C1B1A;
+    --ink-2: #75726C;
+    --line: #D9D5CC;
+    --grid: #24211E;
+    --accent: #D9482B;
+    --accent-dark: #B33A21;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: "Nunito", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-    font-weight: 800;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-weight: 600;
     overscroll-behavior: none;
   }
   body {
     min-height: 100vh;
     display: flex; justify-content: center;
-    padding: 18px 14px 28px;
-    background:
-      radial-gradient(circle at 12% 8%, #dfe9ff 0, transparent 42%),
-      radial-gradient(circle at 88% 92%, #e3f7ee 0, transparent 40%),
-      var(--bg);
+    padding: 14px 16px 22px;
   }
-  .wrap { width: min(100%, 560px); display: flex; flex-direction: column; gap: 14px; }
+  .wrap { width: min(100%, 480px); display: flex; flex-direction: column; gap: 14px; }
 
-  header { text-align: center; }
-  h1 { margin: 0; font-size: 34px; letter-spacing: 1px; font-weight: 900; }
-  h1 span { color: var(--accent); }
-  .sub { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
-
-  .modes {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-    background: #dde7f8; padding: 6px; border-radius: 18px;
+  .top { display: flex; align-items: center; justify-content: space-between; height: 40px; }
+  .brand { display: flex; align-items: baseline; gap: 8px; }
+  .brand h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.2px; }
+  .brand span { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-2); }
+  .timer {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 14px; font-weight: 700; color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
   }
+  .timer svg { width: 15px; height: 15px; }
+
+  .strip { display: flex; align-items: center; justify-content: space-between; }
+  .level { display: flex; align-items: baseline; gap: 8px; }
+  .level small { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-2); }
+  .level b { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; line-height: 1; }
+  .modes { display: flex; gap: 2px; background: #ECE8E0; border-radius: 10px; padding: 3px; }
   .modes button {
-    border: 0; cursor: pointer;
-    padding: 10px 4px; border-radius: 13px;
-    background: transparent; color: var(--ink-soft);
-    font: inherit; font-size: 14px; font-weight: 800;
-    transition: background .15s, color .15s, transform .1s, box-shadow .15s;
+    border: 0; background: none; cursor: pointer;
+    font: inherit; font-size: 12px; font-weight: 700; color: var(--ink-2);
+    padding: 6px 10px; border-radius: 7px; white-space: nowrap;
   }
-  .modes button:active { transform: scale(.96); }
-  .modes button.on {
-    background: #fff; color: var(--ink);
-    box-shadow: 0 3px 0 #c3d3ef, 0 6px 14px rgba(52, 90, 170, .18);
-  }
-
-  .bar {
-    display: flex; align-items: center; gap: 8px;
-  }
-  .stat {
-    background: #fff; border-radius: 14px; padding: 9px 14px;
-    font-size: 14px; color: var(--ink-soft);
-    box-shadow: 0 2px 0 #d5e0f3;
-  }
-  .stat b { color: var(--ink); font-weight: 900; margin-left: 4px; }
-  .spacer { flex: 1; }
-  .btn {
-    border: 0; cursor: pointer;
-    font: inherit; font-size: 14px; font-weight: 900;
-    padding: 10px 16px; border-radius: 14px;
-    background: #fff; color: var(--ink);
-    box-shadow: 0 3px 0 #c9d7ef;
-    transition: transform .1s, box-shadow .1s;
-  }
-  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #c9d7ef; }
-  .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 #2f5ad0; }
-  .btn.primary:active { box-shadow: 0 1px 0 #2f5ad0; }
+  .modes button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(28,27,26,.14); }
 
   .board-shell {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    background: #fff;
-    border-radius: 26px;
+    position: relative; width: 100%; aspect-ratio: 1 / 1;
+    background: var(--paper);
+    border-radius: 12px;
     padding: 10px;
-    box-shadow: 0 6px 0 #cfdcf2, 0 18px 34px rgba(55, 90, 160, .16);
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 0 #E6E2DA;
     touch-action: none; user-select: none;
   }
   .board-inner { position: relative; width: 100%; height: 100%; }
@@ -94,93 +69,114 @@
   .grid {
     position: absolute; inset: 0;
     display: grid;
-    background: var(--line);
+    background: var(--grid);
     gap: 1px;
-    border-radius: 14px;
+    border-radius: 4px;
     overflow: hidden;
-    border: 2px solid #b8c9e6;
+    border: 2px solid var(--grid);
   }
   .cell {
     position: relative;
-    background: #f7faff;
+    background: #FBFAF7;
     display: flex; align-items: center; justify-content: center;
-    font-weight: 900; color: var(--ink);
+    color: var(--ink);
   }
   .cell.done { background: transparent; }
-  .num {
-    position: relative; z-index: 2;
-    pointer-events: none;
-    transition: opacity .15s;
-  }
+  .num { position: relative; z-index: 2; pointer-events: none; font-variant-numeric: tabular-nums; }
   .cell.done .num { opacity: 0; }
 
   .rects { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
   .rect {
     position: absolute;
-    border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
-    font-weight: 900; color: #2b3a5c;
-    box-shadow: inset 0 0 0 2px rgba(255,255,255,.55), 0 2px 0 rgba(40,70,130,.10);
-    animation: pop .18s ease-out;
-    transition: background .2s;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.5);
   }
-  @keyframes pop { from { transform: scale(.86); opacity: .4; } to { transform: scale(1); opacity: 1; } }
-  .rect .rn { text-shadow: 0 1px 0 rgba(255,255,255,.45); }
+  .rect .rn { text-shadow: none; }
 
   .preview {
     position: absolute; z-index: 3;
-    border-radius: 10px;
-    border: 3px dashed var(--accent);
-    background: rgba(74, 124, 247, .16);
+    background: rgba(36,33,30,.08);
+    outline: 2px solid var(--grid);
+    outline-offset: -2px;
     pointer-events: none;
-    transition: background .08s, border-color .08s;
   }
-  .preview.bad { border-color: var(--bad); background: rgba(239, 75, 95, .16); }
-  .preview.good { border-style: solid; border-color: var(--good); background: rgba(34, 181, 115, .14); }
+  .preview.bad { outline: 2px dashed #B9B4AA; background: rgba(36,33,30,.04); }
+  .preview.good { outline: 2px solid var(--grid); background: rgba(36,33,30,.14); }
 
   .win {
-    position: absolute; inset: 10px; z-index: 10;
-    border-radius: 18px;
-    background: rgba(255,255,255,.86);
-    backdrop-filter: blur(4px);
+    position: absolute; inset: 0; z-index: 10;
+    background: rgba(251,250,247,.94);
+    border-radius: 4px;
     display: none; flex-direction: column; align-items: center; justify-content: center;
-    gap: 8px; text-align: center;
-    animation: pop .22s ease-out;
+    gap: 6px; text-align: center; padding: 24px;
   }
   .win.show { display: flex; }
-  .win h2 { margin: 0; font-size: 30px; font-weight: 900; }
-  .win p { margin: 0 0 8px; color: var(--ink-soft); font-size: 15px; }
+  .win .mark {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--ink); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 6px;
+  }
+  .win .mark svg { width: 22px; height: 22px; }
+  .win h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.3px; }
+  .win p { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .win .btn { background: var(--accent); color: #fff; border-color: var(--accent-dark); }
 
-  .hint { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+  .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tool {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    padding: 11px 4px 9px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 10px;
+    font: inherit; font-size: 12px; font-weight: 700; color: var(--ink);
+    cursor: pointer;
+  }
+  .tool svg { width: 20px; height: 20px; }
+  .tool:active { transform: translateY(1px); border-bottom-width: 1px; }
+  .tool:disabled { color: #B5B0A6; cursor: default; }
+  .tool:disabled:active { transform: none; border-bottom-width: 2px; }
 
-  @media (max-width: 420px) {
-    h1 { font-size: 28px; }
-    .modes button { font-size: 12.5px; padding: 9px 2px; }
-    .stat { padding: 8px 10px; font-size: 13px; }
-    .btn { padding: 9px 12px; font-size: 13px; }
+  .btn {
+    border: 1px solid var(--line); border-bottom-width: 2px;
+    background: var(--paper); color: var(--ink);
+    font: inherit; font-size: 15px; font-weight: 700;
+    padding: 11px 22px; border-radius: 10px; cursor: pointer;
+  }
+  .btn:active { transform: translateY(1px); }
+
+  .hint { text-align: center; font-size: 12px; font-weight: 600; color: var(--ink-2); line-height: 1.4; }
+
+  @media (max-width: 380px) {
+    .brand span { display: none; }
+    .modes button { padding: 6px 7px; font-size: 11px; }
+    .level b { font-size: 22px; }
+    .tool { font-size: 11px; padding: 9px 2px 8px; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>Shika<span>ku</span></h1>
-    <p class="sub">Divide the grid into rectangles. Each number is the area of its rectangle.</p>
-  </header>
-
-  <div class="modes" id="modes">
-    <button data-mode="easy" class="on">Easy</button>
-    <button data-mode="medium">Medium</button>
-    <button data-mode="hard">Hard</button>
-    <button data-mode="expert">Extra hard</button>
+  <div class="top">
+    <div class="brand">
+      <h1>Shikaku</h1>
+    </div>
+    <div class="timer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
+      <span id="time">0:00</span>
+    </div>
   </div>
 
-  <div class="bar">
-    <div class="stat">Level<b id="level">1</b></div>
-    <div class="stat">Time<b id="time">0:00</b></div>
-    <div class="spacer"></div>
-    <button class="btn" id="clear">Clear</button>
-    <button class="btn primary" id="new">New</button>
+  <div class="strip">
+    <div class="level"><small>Level</small><b id="level">1</b></div>
+    <div class="modes" id="modes">
+      <button data-mode="easy" class="on">Easy</button>
+      <button data-mode="medium">Medium</button>
+      <button data-mode="hard">Hard</button>
+      <button data-mode="expert">Extra hard</button>
+    </div>
   </div>
 
   <div class="board-shell" id="shell">
@@ -189,14 +185,36 @@
       <div class="rects" id="rects"></div>
       <div class="preview" id="preview" style="display:none"></div>
       <div class="win" id="win">
-        <h2>Solved!</h2>
+        <div class="mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </div>
+        <h2>Solved</h2>
         <p id="winText">Time 0:00</p>
-        <button class="btn primary" id="next">Next level</button>
+        <button class="btn" id="next">Next level</button>
       </div>
     </div>
   </div>
 
-  <p class="hint">Drag from one cell to another to draw a rectangle. Every level is checked to have a solution.</p>
+  <div class="tools">
+    <button class="tool" id="undo" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+      Undo
+    </button>
+    <button class="tool" id="clear">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+      Reset
+    </button>
+    <button class="tool" id="new">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+      New puzzle
+    </button>
+    <button class="tool" id="nextTop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      Skip
+    </button>
+  </div>
+
+  <p class="hint">Drag across cells to make a rectangle. Each rectangle has one number, and its area equals that number.</p>
 </div>
 
 <script id="core">
@@ -252,7 +270,7 @@
     return rects;
   }
 
-  // ---------- Solver ----------
+  // ---------- Solver (exact, counting up to a cap) ----------
   function solve(grid, cols, rows, cap, nodeBudget) {
     const total = cols * rows;
     const numbers = [];
@@ -358,14 +376,13 @@
     expert: { cols: 12, rows: 12, maxArea: 12, label: 'Extra hard' }
   };
   const PALETTE = [
-    '#ffd8a8', '#c9f2c7', '#a5e8f5', '#cdc4ff', '#ffc9e3',
-    '#fff3a8', '#b9d4ff', '#ffb8b8', '#b8f0df', '#e6c9ff',
-    '#ffe0b3', '#d4f0a8'
+    '#F8D5B0', '#BFDDF6', '#CBE8C4', '#F7C9DC', '#D6CBF0',
+    '#F4E6A6', '#B4E0DD', '#F5BDBD', '#DDD3C0', '#C9E2B8'
   ];
 
   const $ = id => document.getElementById(id);
   const gridEl = $('grid'), rectsEl = $('rects'), previewEl = $('preview'), winEl = $('win');
-  const levelEl = $('level'), timeEl = $('time');
+  const levelEl = $('level'), timeEl = $('time'), undoBtn = $('undo');
 
   let mode = 'easy';
   let level = 1;
@@ -396,7 +413,7 @@
 
   function fitFonts() {
     const shell = $('shell');
-    const inner = shell.clientWidth - 20;
+    const inner = shell.clientWidth - 22;
     const size = inner / cols;
     const nfs = Math.max(10, size * 0.44);
     for (const el of cellEls) el.style.fontSize = nfs + 'px';
@@ -404,7 +421,7 @@
     for (const r of rectsEl.children) {
       const w = parseFloat(r.dataset.w), h = parseFloat(r.dataset.h);
       const maxFit = Math.min(size * w, size * h);
-      r.style.fontSize = Math.max(13, Math.min(nfs * 1.25, maxFit * 0.42)) + 'px';
+      r.style.fontSize = Math.max(12, Math.min(nfs * 1.15, maxFit * 0.4)) + 'px';
     }
   }
 
@@ -415,6 +432,8 @@
     el.style.height = (h / rows * 100) + '%';
     el.dataset.w = w; el.dataset.h = h;
   }
+
+  function setUndo() { undoBtn.disabled = placed.length === 0 || solved; }
 
   function buildNew() {
     const cfg = MODES[mode];
@@ -451,6 +470,7 @@
       rectsEl.innerHTML = '';
       levelEl.textContent = level;
       busy = false;
+      setUndo();
       startTimer();
       fitFonts();
     }, 20);
@@ -473,7 +493,7 @@
   }
 
   function rectInfo(rc) {
-    let num = 0, count = 0, overlap = false, coveredAll = true;
+    let num = 0, count = 0, overlap = false;
     for (let r = rc.r; r < rc.r + rc.h; r++) for (let c = rc.c; c < rc.c + rc.w; c++) {
       const i = r * cols + c;
       if (filled[i]) overlap = true;
@@ -497,7 +517,8 @@
     const p = cellAt(e.clientX, e.clientY);
     if (filled[p.r * cols + p.c]) return;
     dragging = { r0: p.r, c0: p.c, r1: p.r, c1: p.c };
-    showPreview(normRect({ r: p.r, c: p.c }, { r: p.r, c: p.c }), rectInfo(normRect({ r: p.r, c: p.c }, { r: p.r, c: p.c })));
+    const rc = normRect({ r: p.r, c: p.c }, { r: p.r, c: p.c });
+    showPreview(rc, rectInfo(rc));
     if (e.pointerId !== undefined && gridEl.setPointerCapture) {
       try { gridEl.setPointerCapture(e.pointerId); } catch (err) {}
     }
@@ -525,7 +546,7 @@
   }
 
   function place(rc) {
-    const color = PALETTE[(placed.length + Math.floor(Math.random() * 3)) % PALETTE.length];
+    const color = PALETTE[placed.length % PALETTE.length];
     const p = { r: rc.r, c: rc.c, w: rc.w, h: rc.h, area: rc.w * rc.h, color };
     placed.push(p);
     for (let r = rc.r; r < rc.r + rc.h; r++) for (let c = rc.c; c < rc.c + rc.w; c++) {
@@ -543,6 +564,7 @@
     d.appendChild(s);
     rectsEl.appendChild(d);
     fitFonts();
+    setUndo();
     if (placed.length === countNumbers()) win();
   }
 
@@ -552,21 +574,42 @@
     return n;
   }
 
+  function undo() {
+    if (busy || solved || placed.length === 0) return;
+    const p = placed.pop();
+    rectsEl.removeChild(rectsEl.lastChild);
+    for (let r = p.r; r < p.r + p.h; r++) for (let c = p.c; c < p.c + p.w; c++) {
+      const i = r * cols + c;
+      filled[i] = 0;
+      cellEls[i].classList.remove('done');
+    }
+    setUndo();
+  }
+
   function win() {
     solved = true;
     stopTimer();
     const t = fmtTime(Date.now() - startTime);
-    $('winText').textContent = MODES[mode].label + ' level ' + level + ', time ' + t;
+    $('winText').textContent = MODES[mode].label + ', level ' + level + '  ·  ' + t;
     winEl.classList.add('show');
+    setUndo();
   }
 
   function clearBoard() {
-    if (busy) return;
+    if (busy || solved) return;
     placed = [];
     filled = new Uint8Array(cols * rows);
     rectsEl.innerHTML = '';
     for (const el of cellEls) el.classList.remove('done');
-    if (!solved) startTimer();
+    startTimer();
+    setUndo();
+  }
+
+  function nextLevel() {
+    if (busy) return;
+    level++;
+    winEl.classList.remove('show');
+    buildNew();
   }
 
   gridEl.addEventListener('pointerdown', onDown);
@@ -584,8 +627,10 @@
     for (const x of $('modes').children) x.classList.toggle('on', x === b);
     buildNew();
   });
-  $('new').addEventListener('click', () => { if (!busy) { level++; buildNew(); } });
-  $('next').addEventListener('click', () => { if (!busy) { level++; winEl.classList.remove('show'); buildNew(); } });
+  $('new').addEventListener('click', () => { if (!busy) { winEl.classList.remove('show'); buildNew(); } });
+  $('nextTop').addEventListener('click', nextLevel);
+  $('next').addEventListener('click', nextLevel);
+  $('undo').addEventListener('click', undo);
   $('clear').addEventListener('click', clearBoard);
 
   buildNew();
