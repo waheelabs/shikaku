@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Shikaku</title>
+<style>
+  :root {
+    --bg: #eef3fb;
+    --card: #ffffff;
+    --ink: #22314f;
+    --ink-soft: #6b7a99;
+    --line: #c8d4ea;
+    --accent: #4a7cf7;
+    --good: #22b573;
+    --bad: #ef4b5f;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Nunito", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-weight: 800;
+    overscroll-behavior: none;
+  }
+  body {
+    min-height: 100vh;
+    display: flex; justify-content: center;
+    padding: 18px 14px 28px;
+    background:
+      radial-gradient(circle at 12% 8%, #dfe9ff 0, transparent 42%),
+      radial-gradient(circle at 88% 92%, #e3f7ee 0, transparent 40%),
+      var(--bg);
+  }
+  .wrap { width: min(100%, 560px); display: flex; flex-direction: column; gap: 14px; }
+
+  header { text-align: center; }
+  h1 { margin: 0; font-size: 34px; letter-spacing: 1px; font-weight: 900; }
+  h1 span { color: var(--accent); }
+  .sub { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+
+  .modes {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    background: #dde7f8; padding: 6px; border-radius: 18px;
+  }
+  .modes button {
+    border: 0; cursor: pointer;
+    padding: 10px 4px; border-radius: 13px;
+    background: transparent; color: var(--ink-soft);
+    font: inherit; font-size: 14px; font-weight: 800;
+    transition: background .15s, color .15s, transform .1s, box-shadow .15s;
+  }
+  .modes button:active { transform: scale(.96); }
+  .modes button.on {
+    background: #fff; color: var(--ink);
+    box-shadow: 0 3px 0 #c3d3ef, 0 6px 14px rgba(52, 90, 170, .18);
+  }
+
+  .bar {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .stat {
+    background: #fff; border-radius: 14px; padding: 9px 14px;
+    font-size: 14px; color: var(--ink-soft);
+    box-shadow: 0 2px 0 #d5e0f3;
+  }
+  .stat b { color: var(--ink); font-weight: 900; margin-left: 4px; }
+  .spacer { flex: 1; }
+  .btn {
+    border: 0; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 900;
+    padding: 10px 16px; border-radius: 14px;
+    background: #fff; color: var(--ink);
+    box-shadow: 0 3px 0 #c9d7ef;
+    transition: transform .1s, box-shadow .1s;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #c9d7ef; }
+  .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 #2f5ad0; }
+  .btn.primary:active { box-shadow: 0 1px 0 #2f5ad0; }
+
+  .board-shell {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #fff;
+    border-radius: 26px;
+    padding: 10px;
+    box-shadow: 0 6px 0 #cfdcf2, 0 18px 34px rgba(55, 90, 160, .16);
+    touch-action: none; user-select: none;
+  }
+  .board-inner { position: relative; width: 100%; height: 100%; }
+
+  .grid {
+    position: absolute; inset: 0;
+    display: grid;
+    background: var(--line);
+    gap: 1px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid #b8c9e6;
+  }
+  .cell {
+    position: relative;
+    background: #f7faff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; color: var(--ink);
+  }
+  .cell.done { background: transparent; }
+  .num {
+    position: relative; z-index: 2;
+    pointer-events: none;
+    transition: opacity .15s;
+  }
+  .cell.done .num { opacity: 0; }
+
+  .rects { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .rect {
+    position: absolute;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; color: #2b3a5c;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.55), 0 2px 0 rgba(40,70,130,.10);
+    animation: pop .18s ease-out;
+    transition: background .2s;
+  }
+  @keyframes pop { from { transform: scale(.86); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+  .rect .rn { text-shadow: 0 1px 0 rgba(255,255,255,.45); }
+
+  .preview {
+    position: absolute; z-index: 3;
+    border-radius: 10px;
+    border: 3px dashed var(--accent);
+    background: rgba(74, 124, 247, .16);
+    pointer-events: none;
+    transition: background .08s, border-color .08s;
+  }
+  .preview.bad { border-color: var(--bad); background: rgba(239, 75, 95, .16); }
+  .preview.good { border-style: solid; border-color: var(--good); background: rgba(34, 181, 115, .14); }
+
+  .win {
+    position: absolute; inset: 10px; z-index: 10;
+    border-radius: 18px;
+    background: rgba(255,255,255,.86);
+    backdrop-filter: blur(4px);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; text-align: center;
+    animation: pop .22s ease-out;
+  }
+  .win.show { display: flex; }
+  .win h2 { margin: 0; font-size: 30px; font-weight: 900; }
+  .win p { margin: 0 0 8px; color: var(--ink-soft); font-size: 15px; }
+
+  .hint { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+
+  @media (max-width: 420px) {
+    h1 { font-size: 28px; }
+    .modes button { font-size: 12.5px; padding: 9px 2px; }
+    .stat { padding: 8px 10px; font-size: 13px; }
+    .btn { padding: 9px 12px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Shika<span>ku</span></h1>
+    <p class="sub">Divide the grid into rectangles. Each number is the area of its rectangle.</p>
+  </header>
+
+  <div class="modes" id="modes">
+    <button data-mode="easy" class="on">Easy</button>
+    <button data-mode="medium">Medium</button>
+    <button data-mode="hard">Hard</button>
+    <button data-mode="expert">Extra hard</button>
+  </div>
+
+  <div class="bar">
+    <div class="stat">Level<b id="level">1</b></div>
+    <div class="stat">Time<b id="time">0:00</b></div>
+    <div class="spacer"></div>
+    <button class="btn" id="clear">Clear</button>
+    <button class="btn primary" id="new">New</button>
+  </div>
+
+  <div class="board-shell" id="shell">
+    <div class="board-inner" id="inner">
+      <div class="grid" id="grid"></div>
+      <div class="rects" id="rects"></div>
+      <div class="preview" id="preview" style="display:none"></div>
+      <div class="win" id="win">
+        <h2>Solved!</h2>
+        <p id="winText">Time 0:00</p>
+        <button class="btn primary" id="next">Next level</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint">Drag from one cell to another to draw a rectangle. Every level is checked to have a solution.</p>
+</div>
+
+<script id="core">
+(function (root) {
+  // ---------- Seeded RNG ----------
+  function makeRng(seed) {
+    let s = (seed >>> 0) || 1;
+    return function () {
+      s |= 0; s = (s + 0x6D2B79F5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------- Tiling generator ----------
+  function randomTiling(cols, rows, maxArea, rng) {
+    const total = cols * rows;
+    const covered = new Uint8Array(total);
+    const rects = [];
+    let left = total;
+    for (let idx = 0; idx < total; idx++) {
+      if (covered[idx]) continue;
+      const r = Math.floor(idx / cols), c = idx % cols;
+      const options = [];
+      for (let h = 1; h <= rows - r; h++) {
+        for (let w = 1; w <= cols - c; w++) {
+          const area = w * h;
+          if (area > maxArea) continue;
+          let ok = true;
+          for (let rr = r; rr < r + h && ok; rr++) {
+            for (let cc = c; cc < c + w; cc++) {
+              if (covered[rr * cols + cc]) { ok = false; break; }
+            }
+          }
+          if (ok) {
+            const aspect = Math.min(w, h) / Math.max(w, h);
+            const weight = 1 + aspect * aspect + (area <= 4 ? 0.6 : 0);
+            options.push({ w, h, area, weight });
+          }
+        }
+      }
+      let sum = 0;
+      for (const o of options) sum += o.weight;
+      let pick = rng() * sum;
+      let chosen = options[options.length - 1];
+      for (const o of options) { pick -= o.weight; if (pick <= 0) { chosen = o; break; } }
+      for (let rr = r; rr < r + chosen.h; rr++)
+        for (let cc = c; cc < c + chosen.w; cc++) covered[rr * cols + cc] = 1;
+      rects.push({ r, c, w: chosen.w, h: chosen.h, area: chosen.area });
+      left -= chosen.area;
+    }
+    return rects;
+  }
+
+  // ---------- Solver ----------
+  function solve(grid, cols, rows, cap, nodeBudget) {
+    const total = cols * rows;
+    const numbers = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const v = grid[r * cols + c];
+      if (v > 0) numbers.push({ r, c, v });
+    }
+    const cands = numbers.map(n => {
+      const out = [];
+      for (let w = 1; w <= n.v; w++) {
+        if (n.v % w !== 0) continue;
+        const h = n.v / w;
+        if (w > cols || h > rows) continue;
+        for (let r = n.r - h + 1; r <= n.r; r++) {
+          for (let c = n.c - w + 1; c <= n.c; c++) {
+            if (r < 0 || c < 0 || r + h > rows || c + w > cols) continue;
+            const cells = new Uint16Array(w * h);
+            let k = 0;
+            for (let rr = r; rr < r + h; rr++) for (let cc = c; cc < c + w; cc++) cells[k++] = rr * cols + cc;
+            out.push({ r, c, w, h, cells });
+          }
+        }
+      }
+      return out;
+    });
+
+    const covered = new Uint8Array(total);
+    let solutions = 0;
+    let nodes = 0;
+    let aborted = false;
+
+    function fits(rect) {
+      for (let i = 0; i < rect.cells.length; i++) if (covered[rect.cells[i]]) return false;
+      return true;
+    }
+
+    function rec() {
+      if (aborted) return;
+      if (++nodes > nodeBudget) { aborted = true; return; }
+      let first = -1;
+      for (let i = 0; i < total; i++) if (!covered[i]) { first = i; break; }
+      if (first === -1) { solutions++; if (solutions >= cap) aborted = true; return; }
+      let bestCell = first, bestList = null, bestCount = Infinity;
+      for (let i = 0; i < total; i++) {
+        if (covered[i]) continue;
+        const list = [];
+        for (let n = 0; n < cands.length; n++) {
+          const arr = cands[n];
+          for (let k = 0; k < arr.length; k++) {
+            const rect = arr[k];
+            let has = false;
+            for (let j = 0; j < rect.cells.length; j++) if (rect.cells[j] === i) { has = true; break; }
+            if (!has) continue;
+            if (fits(rect)) list.push(rect);
+          }
+        }
+        if (list.length === 0) return;
+        if (list.length < bestCount) { bestCount = list.length; bestCell = i; bestList = list; if (bestCount === 1) break; }
+      }
+      const list = bestList || [];
+      for (let k = 0; k < list.length; k++) {
+        const rect = list[k];
+        for (let j = 0; j < rect.cells.length; j++) covered[rect.cells[j]] = 1;
+        rec();
+        for (let j = 0; j < rect.cells.length; j++) covered[rect.cells[j]] = 0;
+        if (aborted) return;
+      }
+    }
+    rec();
+    return { count: solutions, aborted, nodes };
+  }
+
+  // ---------- Puzzle builder ----------
+  function buildPuzzle(cols, rows, maxArea, seed, opts) {
+    const rng = makeRng(seed);
+    opts = opts || {};
+    const tries = opts.tries || 40;
+    const nodeBudget = opts.nodeBudget || 6000;
+    let fallback = null;
+    for (let t = 0; t < tries; t++) {
+      const rects = randomTiling(cols, rows, maxArea, rng);
+      const grid = new Uint8Array(cols * rows);
+      for (const rc of rects) grid[rc.r * cols + rc.c] = rc.area;
+      const res = solve(grid, cols, rows, 2, nodeBudget);
+      if (res.count === 1) return { cols, rows, grid, unique: true, tries: t + 1 };
+      if (!fallback && res.count >= 1) fallback = { cols, rows, grid, unique: false, tries: t + 1 };
+      if (res.aborted && res.count >= 1 && !fallback) fallback = { cols, rows, grid, unique: false, tries: t + 1 };
+    }
+    return fallback || { cols, rows, grid: new Uint8Array(cols * rows), unique: false, tries };
+  }
+
+  root.ShikakuCore = { makeRng, randomTiling, solve, buildPuzzle };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script id="app">
+(function () {
+  const Core = window.ShikakuCore;
+  const MODES = {
+    easy:   { cols: 6,  rows: 6,  maxArea: 6,  label: 'Easy' },
+    medium: { cols: 8,  rows: 8,  maxArea: 8,  label: 'Medium' },
+    hard:   { cols: 10, rows: 10, maxArea: 10, label: 'Hard' },
+    expert: { cols: 12, rows: 12, maxArea: 12, label: 'Extra hard' }
+  };
+  const PALETTE = [
+    '#ffd8a8', '#c9f2c7', '#a5e8f5', '#cdc4ff', '#ffc9e3',
+    '#fff3a8', '#b9d4ff', '#ffb8b8', '#b8f0df', '#e6c9ff',
+    '#ffe0b3', '#d4f0a8'
+  ];
+
+  const $ = id => document.getElementById(id);
+  const gridEl = $('grid'), rectsEl = $('rects'), previewEl = $('preview'), winEl = $('win');
+  const levelEl = $('level'), timeEl = $('time');
+
+  let mode = 'easy';
+  let level = 1;
+  let cols = 6, rows = 6;
+  let grid = [];
+  let cellEls = [];
+  let placed = [];
+  let filled = null;
+  let busy = false;
+  let dragging = null;
+  let startTime = 0, timer = null, solved = false;
+
+  function fmtTime(ms) {
+    const s = Math.floor(ms / 1000);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function tick() {
+    if (solved) return;
+    timeEl.textContent = fmtTime(Date.now() - startTime);
+  }
+  function startTimer() {
+    stopTimer();
+    startTime = Date.now();
+    timeEl.textContent = '0:00';
+    timer = setInterval(tick, 500);
+  }
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+
+  function fitFonts() {
+    const shell = $('shell');
+    const inner = shell.clientWidth - 20;
+    const size = inner / cols;
+    const nfs = Math.max(10, size * 0.44);
+    for (const el of cellEls) el.style.fontSize = nfs + 'px';
+    rectsEl.style.fontSize = nfs + 'px';
+    for (const r of rectsEl.children) {
+      const w = parseFloat(r.dataset.w), h = parseFloat(r.dataset.h);
+      const maxFit = Math.min(size * w, size * h);
+      r.style.fontSize = Math.max(13, Math.min(nfs * 1.25, maxFit * 0.42)) + 'px';
+    }
+  }
+
+  function rectStyle(el, r, c, w, h) {
+    el.style.left = (c / cols * 100) + '%';
+    el.style.top = (r / rows * 100) + '%';
+    el.style.width = (w / cols * 100) + '%';
+    el.style.height = (h / rows * 100) + '%';
+    el.dataset.w = w; el.dataset.h = h;
+  }
+
+  function buildNew() {
+    const cfg = MODES[mode];
+    cols = cfg.cols; rows = cfg.rows;
+    busy = true;
+    setTimeout(() => {
+      const seed = (Math.random() * 0xffffffff) >>> 0;
+      const puz = Core.buildPuzzle(cols, rows, cfg.maxArea, seed, { tries: 60, nodeBudget: 8000 });
+      grid = Array.from(puz.grid);
+      placed = [];
+      filled = new Uint8Array(cols * rows);
+      solved = false;
+      winEl.classList.remove('show');
+      previewEl.style.display = 'none';
+      dragging = null;
+      gridEl.innerHTML = '';
+      gridEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      gridEl.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+      cellEls = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const d = document.createElement('div');
+        d.className = 'cell';
+        d.dataset.r = r; d.dataset.c = c;
+        const v = grid[r * cols + c];
+        if (v > 0) {
+          const s = document.createElement('span');
+          s.className = 'num';
+          s.textContent = v;
+          d.appendChild(s);
+        }
+        gridEl.appendChild(d);
+        cellEls.push(d);
+      }
+      rectsEl.innerHTML = '';
+      levelEl.textContent = level;
+      busy = false;
+      startTimer();
+      fitFonts();
+    }, 20);
+  }
+
+  function cellAt(clientX, clientY) {
+    const b = gridEl.getBoundingClientRect();
+    const cw = b.width / cols, ch = b.height / rows;
+    let c = Math.floor((clientX - b.left) / cw);
+    let r = Math.floor((clientY - b.top) / ch);
+    c = Math.max(0, Math.min(cols - 1, c));
+    r = Math.max(0, Math.min(rows - 1, r));
+    return { r, c };
+  }
+
+  function normRect(a, b) {
+    const r = Math.min(a.r, b.r), c = Math.min(a.c, b.c);
+    const r2 = Math.max(a.r, b.r), c2 = Math.max(a.c, b.c);
+    return { r, c, w: c2 - c + 1, h: r2 - r + 1 };
+  }
+
+  function rectInfo(rc) {
+    let num = 0, count = 0, overlap = false, coveredAll = true;
+    for (let r = rc.r; r < rc.r + rc.h; r++) for (let c = rc.c; c < rc.c + rc.w; c++) {
+      const i = r * cols + c;
+      if (filled[i]) overlap = true;
+      const v = grid[i];
+      if (v > 0) { num += v; count++; }
+    }
+    const area = rc.w * rc.h;
+    return { ok: !overlap && count === 1 && num === area, area, num, count, overlap };
+  }
+
+  function showPreview(rc, info) {
+    rectStyle(previewEl, rc.r, rc.c, rc.w, rc.h);
+    previewEl.style.display = 'block';
+    previewEl.className = 'preview' + (info ? (info.ok ? ' good' : ' bad') : '');
+  }
+
+  function onDown(e) {
+    if (busy || solved) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    const p = cellAt(e.clientX, e.clientY);
+    if (filled[p.r * cols + p.c]) return;
+    dragging = { r0: p.r, c0: p.c, r1: p.r, c1: p.c };
+    showPreview(normRect({ r: p.r, c: p.c }, { r: p.r, c: p.c }), rectInfo(normRect({ r: p.r, c: p.c }, { r: p.r, c: p.c })));
+    if (e.pointerId !== undefined && gridEl.setPointerCapture) {
+      try { gridEl.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+  }
+
+  function onMove(e) {
+    if (!dragging) return;
+    e.preventDefault();
+    const p = cellAt(e.clientX, e.clientY);
+    dragging.r1 = p.r; dragging.c1 = p.c;
+    const rc = normRect({ r: dragging.r0, c: dragging.c0 }, { r: dragging.r1, c: dragging.c1 });
+    showPreview(rc, rectInfo(rc));
+  }
+
+  function onUp(e) {
+    if (!dragging) return;
+    const rc = normRect({ r: dragging.r0, c: dragging.c0 }, { r: dragging.r1, c: dragging.c1 });
+    dragging = null;
+    previewEl.style.display = 'none';
+    const info = rectInfo(rc);
+    if (info.ok) place(rc);
+    else if (e && e.pointerId !== undefined && gridEl.releasePointerCapture) {
+      try { gridEl.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+  }
+
+  function place(rc) {
+    const color = PALETTE[(placed.length + Math.floor(Math.random() * 3)) % PALETTE.length];
+    const p = { r: rc.r, c: rc.c, w: rc.w, h: rc.h, area: rc.w * rc.h, color };
+    placed.push(p);
+    for (let r = rc.r; r < rc.r + rc.h; r++) for (let c = rc.c; c < rc.c + rc.w; c++) {
+      const i = r * cols + c;
+      filled[i] = 1;
+      cellEls[i].classList.add('done');
+    }
+    const d = document.createElement('div');
+    d.className = 'rect';
+    d.style.background = color;
+    rectStyle(d, rc.r, rc.c, rc.w, rc.h);
+    const s = document.createElement('span');
+    s.className = 'rn';
+    s.textContent = p.area;
+    d.appendChild(s);
+    rectsEl.appendChild(d);
+    fitFonts();
+    if (placed.length === countNumbers()) win();
+  }
+
+  function countNumbers() {
+    let n = 0;
+    for (let i = 0; i < grid.length; i++) if (grid[i] > 0) n++;
+    return n;
+  }
+
+  function win() {
+    solved = true;
+    stopTimer();
+    const t = fmtTime(Date.now() - startTime);
+    $('winText').textContent = MODES[mode].label + ' level ' + level + ', time ' + t;
+    winEl.classList.add('show');
+  }
+
+  function clearBoard() {
+    if (busy) return;
+    placed = [];
+    filled = new Uint8Array(cols * rows);
+    rectsEl.innerHTML = '';
+    for (const el of cellEls) el.classList.remove('done');
+    if (!solved) startTimer();
+  }
+
+  gridEl.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove, { passive: false });
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+  window.addEventListener('resize', fitFonts);
+
+  $('modes').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || !MODES[b.dataset.mode]) return;
+    if (busy) return;
+    mode = b.dataset.mode;
+    level = 1;
+    for (const x of $('modes').children) x.classList.toggle('on', x === b);
+    buildNew();
+  });
+  $('new').addEventListener('click', () => { if (!busy) { level++; buildNew(); } });
+  $('next').addEventListener('click', () => { if (!busy) { level++; winEl.classList.remove('show'); buildNew(); } });
+  $('clear').addEventListener('click', clearBoard);
+
+  buildNew();
+})();
+</script>
+</body>
+</html>
